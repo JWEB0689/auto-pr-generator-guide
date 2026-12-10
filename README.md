@@ -81,6 +81,14 @@ ISSUE_NUMBER=12 python3 scripts/auto_pr.py --dry-run
 - **From an issue:** Add the `auto-pr` label to any issue.
 - **Manually:** Go to **Actions → Auto PR → Run workflow** and enter either an `issue_number` or a `workflow_run_id` (use the full numeric ID from the Actions run URL, e.g. `46281501970`, not the short run number).
 
+
+## Anti-Repeat Safeguards
+
+- **Failure-signature deduplication:** Workflow failures normalize volatile timestamps, hashes, and run IDs into a stable `auto-pr/fix-<hash>` branch. If an open or previously closed (unmerged) PR already exists for that signature, Auto PR skips instead of opening duplicates.
+- **Issue circuit-breaker:** Once Auto PR opens a PR for an issue, it adds `auto-pr-attempted` (or `needs-human` if verification fails after retry) and skips repeat triggers unless manually dispatched.
+- **Rejected-PR memory:** Recent closed-unmerged `auto-pr/*` PR summaries are fed back into the prompt so the model avoids repeating approaches you already rejected.
+- **Root-cause + regression-test prompt & pre-push verification:** Prompts for a root-cause fix with a regression test, validates `.py`/`.json` syntax plus optional `AUTO_PR_TEST_CMD` repo variable, and runs one self-correction pass before aborting if verification fails.
+
 ## Safety & Design Notes
 
 - **Draft PRs by default** so a human always reviews before merge.
